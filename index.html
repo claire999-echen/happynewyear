@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>跨年12顆葡萄 · Las Doce Uvas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Oswald:wght@400;500;600&family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+TC:wght@400;600;900&family=Noto+Serif+KR:wght@400;600;900&family=Noto+Serif+JP:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; overflow-x: hidden; max-width: 100%; }
+  body {
+    min-height: 100dvh;
+    font-family: "Noto Serif TC", "Noto Serif KR", "Noto Serif JP", serif;
+    color: #eef1f8;
+    background:
+      radial-gradient(120% 70% at 50% -10%, #46598a 0%, rgba(70,89,138,0) 55%),
+      linear-gradient(180deg, #232f52 0%, #36466f 34%, #5d6f9c 68%, #8494b8 100%);
+    overflow-x: hidden;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  body[data-lang="ko"] { font-family: "Noto Serif KR", "Noto Serif TC", serif; }
+  body[data-lang="ja"] { font-family: "Noto Serif JP", "Noto Serif TC", serif; }
+  body[data-lang="en"] { font-family: "Cormorant Garamond", "Noto Serif TC", serif; }
+
+  #snow { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: 100%; pointer-events: none; z-index: 1; }
+  .snow-script {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: "Pinyon Script", cursive; color: rgba(28,38,66,.55);
+    text-shadow: 1px 1px 0 rgba(210,220,242,.35);
+    line-height: .95; text-align: center; transform: rotate(-4deg);
+    user-select: none;
+  }
+  .snow-script .l1 { font-size: clamp(90px, 19vw, 250px); margin-left: -18vw; }
+  .snow-script .l2 { font-size: clamp(80px, 16vw, 215px); margin-left: 16vw; }
+
+  .wrap { position: relative; z-index: 2; max-width: 1060px; margin: 0 auto; padding: 14px 14px 34px; }
+
+  /* ---------- top bar: language (left) + timer (right) ---------- */
+  .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .retro-box {
+    background: #d8d8dc; color: #16161c;
+    border: 2px solid #101016;
+    box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #8b8b94, 4px 4px 0 rgba(10,14,30,.45);
+  }
+  .lang-box { padding: 6px; }
+  .lang-box .cap, .timer-box .cap {
+    font-family: "VT323", monospace; font-size: 14px; letter-spacing: .12em;
+    text-transform: uppercase; color: #3c3c46; padding: 0 2px 4px;
+    display: flex; justify-content: space-between; gap: 8px;
+  }
+  .lang-row { display: flex; gap: 4px; }
+  .lang-btn, .retro-btn {
+    font-family: inherit; cursor: pointer; color: #16161c;
+    background: #e9e9ed; border: 2px solid #101016;
+    box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #9a9aa4;
+    min-height: 38px; min-width: 42px; padding: 4px 10px; font-size: 15px; font-weight: 600;
+  }
+  .lang-btn:active, .retro-btn:active { box-shadow: inset -2px -2px 0 #ffffff, inset 2px 2px 0 #9a9aa4; }
+  .lang-btn[aria-pressed="true"] {
+    background: #232f52; color: #f3d98b;
+    box-shadow: inset 2px 2px 0 #0d1327, inset -2px -2px 0 #46598a;
+  }
+  .timer-box { padding: 6px 8px 8px; width: min(320px, 100%); }
+  .timer-main { display: flex; align-items: center; gap: 10px; }
+  .bell-count {
+    font-family: "VT323", monospace; font-size: 34px; line-height: 1;
+    background: #101016; color: #f3d98b; padding: 4px 10px 2px;
+    border: 2px inset #8b8b94; min-width: 92px; text-align: center;
+  }
+  .bell-count small { font-size: 16px; color: #9fb0d4; }
+  .timer-btn { flex: 1; font-size: 16px; }
+  .timer-btn.running { background: #7a1f2b; color: #ffe9c9; }
+  .timer-note { font-size: 12.5px; line-height: 1.45; color: #3c3c46; margin: 6px 2px 0; }
+  .sound-btn { min-width: 42px; padding: 4px 6px; font-size: 16px; }
+
+  /* ---------- main retro window ---------- */
+  .window { margin: 22px auto 0; max-width: 660px; }
+  .titlebar {
+    display: flex; align-items: center; gap: 10px; padding: 7px 10px 5px;
+    border-bottom: 2px solid #101016;
+  }
+  .titlebar .stripes { flex: 1; min-width: 0; height: 12px; background: repeating-linear-gradient(180deg, #55555f 0 1.5px, transparent 1.5px 4px); }
+  .titlebar .wtitle { font-family: "VT323", monospace; font-size: clamp(15px, 4.4vw, 19px); letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .close-box { width: 18px; height: 18px; border: 2px solid #101016; background: #e9e9ed; box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #9a9aa4; flex: none; position: relative; }
+  .close-box::after { content: ""; position: absolute; inset: 3px; border: 1.5px solid #55555f; }
+  .window-body { padding: 20px 18px 14px; background: linear-gradient(180deg, #e3e3e8, #cfcfd6); }
+
+  h1 {
+    margin: 0; text-align: center; color: #1c2440;
+    font-size: clamp(27px, 6vw, 38px); font-weight: 900; letter-spacing: .04em; line-height: 1.2;
+  }
+  body[data-lang="en"] h1 { font-family: "Cormorant Garamond", serif; font-size: clamp(32px, 7vw, 46px); }
+  .subtitle { text-align: center; margin: 7px 0 0; color: #45455a; font-size: 15.5px; line-height: 1.55; }
+  .subtitle .es { font-family: "Pinyon Script", cursive; font-size: 24px; color: #7a5c14; }
+
+  /* ---------- the clock plate (packaging) ---------- */
+  .plate-zone { display: flex; justify-content: center; padding: 20px 0 6px; }
+  .plate {
+    position: relative; width: min(84vw, 452px); aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 50%, #1b1b20 0 58%, #101014 72%, #000 100%);
+    border: 6px solid #c9a24a;
+    outline: 2px solid #6e5518; outline-offset: 3px;
+    box-shadow:
+      inset 0 0 0 3px #000, inset 0 0 0 5px rgba(201,162,74,.55),
+      inset 0 18px 34px rgba(255,255,255,.10), inset 0 -22px 36px rgba(0,0,0,.75),
+      0 18px 34px rgba(8,12,28,.55);
+  }
+  .plate::before { /* plastic-wrap sheen */
+    content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: 6; pointer-events: none;
+    background: linear-gradient(118deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,.05) 26%, rgba(255,255,255,0) 44%, rgba(255,255,255,.10) 78%, rgba(255,255,255,0) 92%);
+  }
+  .ticks { position: absolute; inset: 3.2%; border-radius: 50%; z-index: 1;
+    background: repeating-conic-gradient(from -0.6deg, rgba(243,217,139,.85) 0deg 1.2deg, transparent 1.2deg 6deg);
+    -webkit-mask: radial-gradient(circle, transparent 0 91.5%, #000 92% 97%, transparent 97.5%);
+            mask: radial-gradient(circle, transparent 0 91.5%, #000 92% 97%, transparent 97.5%);
+  }
+  .numeral {
+    position: absolute; z-index: 2; transform: translate(-50%, -50%);
+    font-family: "Cormorant Garamond", serif; font-weight: 600;
+    color: #f5efdd; font-size: clamp(15px, 4.4vw, 22px); letter-spacing: .02em;
+    text-shadow: 0 1px 2px #000; pointer-events: none; user-select: none;
+  }
+  .plate-label {
+    position: absolute; inset: 25.5%; z-index: 3; border-radius: 50%;
+    border: 2px solid rgba(201,162,74,.8);
+    background: radial-gradient(circle at 50% 42%, #232329, #0c0c10 78%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 6% 4%; pointer-events: none; user-select: none;
+  }
+  .plate-label .las { font-family: "Pinyon Script", cursive; color: #e8dcc0; font-size: clamp(17px, 4.6vw, 25px); line-height: .9; }
+  .plate-label .las b { font-family: "Oswald", sans-serif; font-weight: 600; font-style: normal; color: #e9c767; letter-spacing: .14em; font-size: .82em; }
+  .plate-label .big {
+    font-family: "Oswald", sans-serif; font-weight: 600; color: #e9c767;
+    font-size: clamp(19px, 5.9vw, 33px); letter-spacing: .045em; line-height: 1.04;
+    text-shadow: 0 2px 0 #5e470e, 0 3px 8px rgba(0,0,0,.8); transform: scaleY(1.18);
+  }
+  .plate-label .small { font-family: "Pinyon Script", cursive; color: #d8cdb2; font-size: clamp(13px, 3.6vw, 19px); margin-top: 5px; line-height: 1; }
+  .plate-label .by { font-family: "Cormorant Garamond", serif; font-style: italic; color: #b7a77e; font-size: clamp(10px, 2.8vw, 13px); margin-top: 3px; }
+
+  .grape {
+    position: absolute; z-index: 5; transform: translate(-50%, -50%);
+    width: 14.6%; aspect-ratio: 1; border-radius: 50%;
+    border: none; padding: 0; cursor: pointer; min-height: 0;
+    background:
+      radial-gradient(circle at 32% 26%, rgba(255,255,240,.95) 0 9%, rgba(255,255,240,0) 26%),
+      radial-gradient(circle at 38% 34%, #eef3a8 0%, #cfdc6d 38%, #a9bd45 68%, #7d9330 92%, #647a24 100%);
+    box-shadow:
+      inset -6px -9px 14px rgba(70,90,20,.55), inset 4px 6px 10px rgba(255,255,225,.5),
+      0 5px 9px rgba(0,0,0,.55);
+    transition: transform .16s ease, filter .16s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .grape::after { /* stem scar */
+    content: ""; position: absolute; left: 50%; top: 7%; width: 13%; height: 13%;
+    transform: translateX(-50%); border-radius: 50%;
+    background: radial-gradient(circle, #8a6b35 0 38%, rgba(138,107,53,0) 72%);
+  }
+  .grape:hover, .grape:focus-visible { filter: brightness(1.09); transform: translate(-50%, -50%) scale(1.07); outline: none; }
+  .grape:focus-visible { box-shadow: 0 0 0 3px #f3d98b, 0 5px 9px rgba(0,0,0,.55); }
+  .grape.next-up { animation: pulse-ring 1s ease-in-out infinite; }
+  @keyframes pulse-ring {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(243,217,139,.95), 0 0 0 7px rgba(243,217,139,.0), 0 5px 9px rgba(0,0,0,.55); }
+    50% { box-shadow: 0 0 0 2px rgba(243,217,139,.95), 0 0 0 12px rgba(243,217,139,.35), 0 5px 9px rgba(0,0,0,.55); }
+  }
+  .grape.eaten { pointer-events: none; animation: pop-eat .38s ease forwards; }
+  @keyframes pop-eat {
+    0% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+    55% { transform: translate(-50%, -58%) scale(.72); opacity: .85; }
+    100% { transform: translate(-50%, -72%) scale(.15); opacity: 0; }
+  }
+  .socket {
+    position: absolute; z-index: 4; transform: translate(-50%, -50%);
+    width: 13.5%; aspect-ratio: 1; border-radius: 50%;
+    border: 1.5px dashed rgba(201,162,74,.5);
+    background: radial-gradient(circle, rgba(0,0,0,.5), rgba(0,0,0,.12) 72%);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(243,217,139,.85); font-family: "VT323", monospace;
+    font-size: clamp(13px, 3.6vw, 18px); opacity: 0; pointer-events: none; user-select: none;
+  }
+  .socket.show { opacity: 1; transition: opacity .3s ease .12s; }
+  .juice { position: absolute; z-index: 7; width: 7px; height: 7px; border-radius: 50%;
+    background: #d7e57e; pointer-events: none; }
+  .toast {
+    position: absolute; z-index: 8; transform: translate(-50%, -50%);
+    font-weight: 900; color: #fdf6d8; font-size: clamp(14px, 4vw, 18px);
+    text-shadow: 0 1px 0 #4c5c16, 0 2px 8px rgba(0,0,0,.85);
+    pointer-events: none; white-space: nowrap; animation: toast-up 1.15s ease forwards;
+  }
+  @keyframes toast-up {
+    0% { opacity: 0; margin-top: 6px; } 18% { opacity: 1; }
+    75% { opacity: 1; } 100% { opacity: 0; margin-top: -30px; }
+  }
+
+  .status {
+    text-align: center; min-height: 30px; margin: 10px 4px 0;
+    font-size: 17px; font-weight: 600; color: #232f52;
+  }
+  .progress-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 4px; flex-wrap: wrap; }
+  .month-dots { display: flex; gap: 5px; }
+  .month-dots span {
+    width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+    font-family: "VT323", monospace; font-size: 13px; color: #6b6b78;
+    border: 1.5px solid #9a9aa4; background: #e9e9ed;
+  }
+  .month-dots span.done { background: #a9bd45; border-color: #647a24; color: #23300a; }
+  .count-label { font-family: "VT323", monospace; font-size: 19px; color: #3c3c46; }
+  .explain {
+    margin: 14px auto 2px; max-width: 540px; text-align: center;
+    font-size: 14.5px; line-height: 1.75; color: #45455a;
+  }
+  .toolbar {
+    display: flex; justify-content: center; gap: 8px; margin-top: 14px; padding-top: 12px;
+    border-top: 2px groove #b9b9c2; flex-wrap: wrap;
+  }
+  .tool-btn { display: inline-flex; align-items: center; gap: 7px; font-size: 14.5px; }
+  .tool-btn svg { width: 17px; height: 17px; flex: none; }
+  .tool-btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+  /* ---------- journal (wish notebook) ---------- */
+  .journal-view { display: none; }
+  .journal-view.show { display: block; animation: page-in .55s ease; }
+  .plate-view.hide { display: none; }
+  @keyframes page-in { from { opacity: 0; transform: translateY(14px) rotate(.4deg); } to { opacity: 1; transform: none; } }
+  .notebook {
+    position: relative; margin: 4px auto 0; max-width: 540px;
+    background:
+      linear-gradient(90deg, transparent 0 44px, rgba(190,90,90,.45) 44px 45.5px, transparent 45.5px),
+      repeating-linear-gradient(180deg, transparent 0 35px, rgba(110,130,180,.4) 35px 36px),
+      linear-gradient(180deg, #fdfaf0, #f6efdb);
+    border: 2px solid #8a7a52;
+    box-shadow: 5px 6px 0 rgba(60,50,20,.35), inset 0 0 40px rgba(180,150,80,.18);
+    padding: 26px 24px 22px 62px; color: #33302a;
+  }
+  .notebook::before { /* spiral holes */
+    content: ""; position: absolute; left: 14px; top: 18px; bottom: 18px; width: 16px;
+    background: radial-gradient(circle at 8px 8px, #4c4636 0 4.5px, #d9d2ba 5px 7px, transparent 7.5px);
+    background-size: 16px 42px; background-repeat: repeat-y;
+  }
+  .stamp {
+    position: absolute; right: 16px; top: 14px; transform: rotate(9deg);
+    border: 2.5px solid #a33b3b; color: #a33b3b; border-radius: 6px;
+    padding: 3px 9px; font-weight: 900; font-size: 13.5px; letter-spacing: .08em;
+    opacity: .85; text-align: center; line-height: 1.3; pointer-events: none;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 .1'/%3E%3C/filter%3E%3Crect width='60' height='60' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .journal-date { font-family: "VT323", monospace; font-size: 17px; color: #7a6a45; letter-spacing: .1em; }
+  .journal-title { margin: 2px 0 0; font-size: clamp(24px, 5.6vw, 31px); font-weight: 900; color: #2c2a24; line-height: 1.3; }
+  .journal-intro { margin: 8px 0 4px; font-size: 15px; line-height: 1.8; color: #5a5546; }
+  .wish-input {
+    width: 100%; border: none; background: transparent; resize: vertical;
+    font-family: inherit; font-size: 18px; line-height: 36px; color: #2e3a63;
+    min-height: 180px; padding: 0; outline: none;
+  }
+  .wish-input::placeholder { color: #a89a76; }
+  .sign-row { display: flex; align-items: baseline; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+  .sign-row label { font-size: 15px; color: #5a5546; }
+  .sign-input {
+    flex: 1; min-width: 130px; border: none; border-bottom: 1.5px dotted #8a7a52;
+    background: transparent; font-family: inherit; font-size: 17px; color: #2e3a63;
+    padding: 2px 4px; outline: none; min-height: 36px;
+  }
+  .journal-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+  .journal-actions .primary { background: #232f52; color: #f3d98b; }
+  .verdict { text-align: center; margin: 14px 4px 0; font-size: 15.5px; font-weight: 600; color: #6e5518; line-height: 1.6; }
+
+  .foot-note { text-align: center; margin-top: 18px; font-size: 13px; color: rgba(238,241,248,.85);
+    text-shadow: 0 1px 6px rgba(10,16,38,.7); line-height: 1.7; }
+  .foot-note .es { font-family: "Pinyon Script", cursive; font-size: 21px; }
+
+  @media (max-width: 560px) {
+    .wrap { padding: 10px 8px 28px; }
+    .timer-box { width: 100%; order: 2; }
+    .window-body { padding: 16px 10px 12px; }
+    .notebook { padding: 22px 16px 18px 52px; }
+    .stamp { right: 10px; top: 10px; font-size: 12px; }
+    .snow-script .l1 { font-size: 26vw; margin-left: -6vw; }
+    .snow-script .l2 { font-size: 22vw; margin-left: 6vw; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .grape.next-up, .toast { animation: none; }
+    .journal-view.show { animation: none; }
+  }
+</style>
+</head>
+<body data-lang="zh">
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="snow-script" aria-hidden="true">
+  <div class="l1">Feliz</div>
+  <div class="l2">Año Nuevo</div>
+</div>
+
+<div class="wrap">
+  <header class="topbar">
+    <div class="retro-box lang-box" role="group" aria-label="Language">
+      <div class="cap"><span>Language</span><span>◐</span></div>
+      <div class="lang-row">
+        <button type="button" class="lang-btn" data-set-lang="zh" aria-pressed="true">繁體</button>
+        <button type="button" class="lang-btn" data-set-lang="ko" aria-pressed="false">한국어</button>
+        <button type="button" class="lang-btn" data-set-lang="ja" aria-pressed="false">日本語</button>
+        <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+
+    <div class="retro-box timer-box">
+      <div class="cap"><span id="timerCap">Campanadas</span><span>◷ 23:59</span></div>
+      <div class="timer-main">
+        <div class="bell-count" id="bellCount">--<small> / 12</small></div>
+        <button type="button" class="retro-btn timer-btn" id="timerBtn"></button>
+        <button type="button" class="retro-btn sound-btn" id="soundBtn" aria-pressed="true" title="Sound">♪</button>
+      </div>
+      <p class="timer-note" id="timerNote"></p>
+    </div>
+  </header>
+
+  <main class="window retro-box">
+    <div class="titlebar">
+      <div class="close-box" aria-hidden="true"></div>
+      <div class="stripes" aria-hidden="true"></div>
+      <div class="wtitle" id="windowTitle">Nochevieja — Las Doce Uvas</div>
+      <div class="stripes" aria-hidden="true"></div>
+      <div class="close-box" aria-hidden="true"></div>
+    </div>
+
+    <div class="window-body">
+      <!-- plate view -->
+      <section class="plate-view" id="plateView">
+        <h1 id="heading"></h1>
+        <p class="subtitle"><span class="es">Las uvas de la suerte</span><br><span id="subtitle"></span></p>
+
+        <div class="plate-zone">
+          <div class="plate" id="plate" role="group" aria-label="12 grapes">
+            <div class="ticks" aria-hidden="true"></div>
+            <div class="plate-label" aria-hidden="true">
+              <div class="las">twelve grapes</div>
+              <div class="big">HAPPY<br>NEW YEAR</div>
+              <div class="small">one grape, one wish</div>
+              <div class="by" id="plateBy"></div>
+            </div>
+          </div>
+        </div>
+
+        <p class="status" id="status" aria-live="polite"></p>
+        <div class="progress-row">
+          <div class="month-dots" id="monthDots" aria-hidden="true"></div>
+          <span class="count-label" id="countLabel">0 / 12</span>
+        </div>
+        <p class="explain" id="explain"></p>
+
+        <div class="toolbar">
+          <button type="button" class="retro-btn tool-btn" id="resetBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 6"/><path d="M4 4v6h6" fill="none"/></svg>
+            <span id="resetLabel"></span>
+          </button>
+          <button type="button" class="retro-btn tool-btn" id="journalBtn" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 3h13v18H6z"/><path d="M6 3v18M10 8h6M10 12h6"/></svg>
+            <span id="journalLabel"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- journal view -->
+      <section class="journal-view" id="journalView">
+        <div class="notebook">
+          <div class="stamp" id="stamp"></div>
+          <div class="journal-date" id="journalDate"></div>
+          <h2 class="journal-title" id="journalTitle"></h2>
+          <p class="journal-intro" id="journalIntro"></p>
+          <textarea class="wish-input" id="wishInput" rows="5"></textarea>
+          <div class="sign-row">
+            <label for="signInput" id="signLabel"></label>
+            <input class="sign-input" id="signInput" type="text" autocomplete="off">
+          </div>
+        </div>
+        <p class="verdict" id="verdict"></p>
+        <div class="journal-actions">
+          <button type="button" class="retro-btn primary" id="downloadBtn"></button>
+          <button type="button" class="retro-btn" id="copyBtn"></button>
+          <button type="button" class="retro-btn" id="backBtn"></button>
+          <button type="button" class="retro-btn" id="againBtn"></button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <p class="foot-note"><span class="es">¡Feliz Año Nuevo!</span><br><span id="footNote"></span></p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var ROMAN = ["XII","I","II","III","IV","V","VI","VII","VIII","IX","X","XI"];
+
+  var I18N = {
+    zh: {
+      htmlLang: "zh-Hant",
+      heading: "跨年十二顆葡萄",
+      subtitle: "沒來得及買葡萄也沒關係，就在這裡一顆顆吃下它吧！",
+      plateBy: "· 十二個月的好運 ·",
+      statusStart: "點一顆葡萄就吃下一顆，一點一點許下你的心願吧！",
+      explain: "西班牙的跨年習俗：午夜鐘聲敲響十二下，每響一聲，就吃下一顆葡萄。十二顆吃完，來年十二個月便都有好運。想照規矩來，就按右上角開啟鐘聲計時；想慢慢吃，也完全可以。",
+      timerCap: "鐘聲計時 · Campanadas",
+      timerStart: "▶ 開啟鐘聲",
+      timerStop: "■ 停下鐘聲",
+      timerNote: "照西班牙的規矩：先有四聲預備鈴（los cuartos），接著午夜十二響，每響相隔約三秒——一響，吃一顆。",
+      phasePrep: "預備鈴……站好，葡萄拿穩。",
+      phaseBell: function (n) { return "第 " + n + " 響——吃第 " + n + " 顆！"; },
+      phaseDoneGood: "十二響敲完，十二顆也吃完了。好運，整年都有份。",
+      phaseDoneLeft: function (left) { return "鐘聲敲完了，還剩 " + left + " 顆。沒關係，慢慢吃完，好運不趕時間。"; },
+      eaten: function (month, left) {
+        return left > 0 ? month + "的好運吃下去了喔，還剩 " + left + " 顆，繼續許願吧！" : month + "——最後一顆，吃下去囉！";
+      },
+      toast: function (month) { return month + " ✓"; },
+      months: ["一月","二月","三月","四月","五月","六月","七月","八月","九月","十月","十一月","十二月"],
+      grapeLabel: function (month) { return "吃掉" + month + "的葡萄"; },
+      reset: "重新擺盤",
+      journal: "寫心願手記",
+      journalLocked: "吃完十二顆，才能翻開手記。",
+      stamp: "12 / 12<br>好運已收下",
+      journalTitle: "新年心願手記",
+      journalIntro: "12顆全部吃下去了喔！迎來美好的新年吧！趁鐘聲還沒散，把今年的心願寫在這裡——寫給明年的自己看。",
+      wishPlaceholder: "今年，我想……\n（寫一件小事也好，寫滿一整頁也好）",
+      signLabel: "署名：",
+      signPlaceholder: "你的名字",
+      download: "⬇ 下載心願卡",
+      copy: "複製心願",
+      copied: "已複製 ✓",
+      back: "看空盤子",
+      again: "再吃一盤",
+      verdictTimed: "你在鐘聲裡吃完了十二顆——照西班牙人的說法，來年十二個月，月月都有好運。",
+      verdictFree: "十二顆，一顆不少。好運已經吃下去了，剩下的，交給新的一年慢慢兌現。",
+      footNote: "一盤葡萄，十二個月。願你新的一年，月月都有值得期待的事。",
+      wishCardTitle: "新年心願手記",
+      wishEmpty: "（心願還沒寫——先在手記裡寫下來吧）"
+    },
+    ko: {
+      htmlLang: "ko",
+      heading: "새해맞이 포도 열두 알",
+      subtitle: "포도를 미처 사지 못했어도 괜찮아요. 여기서 한 알씩 먹어 보세요!",
+      plateBy: "· 열두 달의 행운 ·",
+      statusStart: "포도를 하나 누르면 하나 먹고, 조금씩 소원을 빌어 보세요!",
+      explain: "스페인의 새해 풍습: 자정에 종이 열두 번 울리고, 종소리 한 번에 포도 한 알을 먹습니다. 열두 알을 다 먹으면 새해 열두 달 내내 행운이 따른다고 해요. 규칙대로 하고 싶다면 오른쪽 위에서 종소리 타이머를 켜세요. 천천히 먹어도 물론 괜찮습니다.",
+      timerCap: "종소리 타이머 · Campanadas",
+      timerStart: "▶ 종소리 시작",
+      timerStop: "■ 종소리 멈추기",
+      timerNote: "스페인 방식 그대로: 먼저 예비 종 네 번(los cuartos), 이어 자정의 열두 번 종소리가 약 3초 간격으로 울립니다. 한 번에 한 알씩 드세요.",
+      phasePrep: "예비 종이 울립니다…… 포도를 꼭 쥐세요.",
+      phaseBell: function (n) { return n + "번째 종소리 — " + n + "번째 포도를 드세요!"; },
+      phaseDoneGood: "열두 번의 종소리, 열두 알 모두 완식. 행운이 일 년 내내 함께합니다.",
+      phaseDoneLeft: function (left) { return "종소리는 끝났고 " + left + "알이 남았어요. 괜찮아요, 천천히 마저 드세요. 행운은 서두르지 않으니까요."; },
+      eaten: function (month, left) {
+        return left > 0 ? month + "의 행운을 먹었어요. " + left + "알 남았습니다." : month + " — 마지막 한 알!";
+      },
+      toast: function (month) { return month + " ✓"; },
+      months: ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"],
+      grapeLabel: function (month) { return month + "의 포도 먹기"; },
+      reset: "다시 차리기",
+      journal: "소원 수첩 쓰기",
+      journalLocked: "열두 알을 다 먹어야 수첩을 펼칠 수 있어요.",
+      stamp: "12 / 12<br>행운 접수 완료",
+      journalTitle: "새해 소원 수첩",
+      journalIntro: "12알을 전부 먹었어요! 멋진 새해를 맞이해요! 종소리가 흩어지기 전에 올해의 소원을 여기에 적어 두세요. 내년의 나에게 보내는 편지처럼요.",
+      wishPlaceholder: "올해는……\n(작은 일 하나여도, 한 페이지 가득이어도 좋아요)",
+      signLabel: "서명:",
+      signPlaceholder: "이름",
+      download: "⬇ 소원 카드 저장",
+      copy: "소원 복사",
+      copied: "복사됨 ✓",
+      back: "빈 접시 보기",
+      again: "한 접시 더",
+      verdictTimed: "종소리 안에 열두 알을 다 먹었어요. 스페인 사람들의 말대로라면 새해 열두 달, 매달 행운이 따를 거예요.",
+      verdictFree: "열두 알, 하나도 빠짐없이. 행운은 이미 먹어 두었으니, 나머지는 새해가 천천히 이루어 줄 거예요.",
+      footNote: "포도 한 접시, 열두 달. 새해 매달 기대할 일이 있기를 바랍니다.",
+      wishCardTitle: "새해 소원 수첩",
+      wishEmpty: "(아직 소원을 적지 않았어요. 수첩에 먼저 적어 주세요)"
+    },
+    ja: {
+      htmlLang: "ja",
+      heading: "年越し、12粒のぶどう",
+      subtitle: "ぶどうを買いそびれても大丈夫。ここで一粒ずつ食べていきましょう！",
+      plateBy: "· 12か月の幸運 ·",
+      statusStart: "ぶどうを一つ押すたびに一粒食べて、少しずつ願いを込めましょう！",
+      explain: "スペインの年越しの習わし：真夜中に鐘が12回鳴り、一回鳴るごとにぶどうを一粒食べます。12粒食べ切れば、新しい年の12か月すべてに幸運が訪れるといわれます。作法どおりにやりたい方は右上の鐘タイマーをどうぞ。ゆっくり食べても、もちろん大丈夫です。",
+      timerCap: "鐘タイマー · Campanadas",
+      timerStart: "▶ 鐘を鳴らす",
+      timerStop: "■ 鐘を止める",
+      timerNote: "スペインの作法どおり：まず予備の鐘が4回（los cuartos）、続いて真夜中の12回が約3秒間隔で鳴ります。一回に一粒ずつどうぞ。",
+      phasePrep: "予備の鐘です……ぶどうをしっかり持って。",
+      phaseBell: function (n) { return n + "回目の鐘——" + n + "粒目をどうぞ！"; },
+      phaseDoneGood: "12回の鐘、12粒とも完食。幸運は一年中ついてきます。",
+      phaseDoneLeft: function (left) { return "鐘は鳴り終わり、あと" + left + "粒。大丈夫、ゆっくり食べ切ってください。幸運は急ぎません。"; },
+      eaten: function (month, left) {
+        return left > 0 ? month + "の幸運を食べました。あと" + left + "粒です。" : month + "——最後の一粒！";
+      },
+      toast: function (month) { return month + " ✓"; },
+      months: ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"],
+      grapeLabel: function (month) { return month + "のぶどうを食べる"; },
+      reset: "盛り直す",
+      journal: "願い手帳を書く",
+      journalLocked: "12粒食べ切ると、手帳が開きます。",
+      stamp: "12 / 12<br>幸運を受け取りました",
+      journalTitle: "新年の願い手帳",
+      journalIntro: "12粒、全部食べちゃいました！素敵な新年を迎えましょう！鐘の音が消える前に、今年の願いをここに書き留めてください——来年の自分への手紙のように。",
+      wishPlaceholder: "今年は……\n（小さなこと一つでも、一ページいっぱいでも）",
+      signLabel: "署名：",
+      signPlaceholder: "お名前",
+      download: "⬇ 願いカードを保存",
+      copy: "願いをコピー",
+      copied: "コピーしました ✓",
+      back: "空のお皿を見る",
+      again: "もう一皿",
+      verdictTimed: "鐘の音の中で12粒を食べ切りました。スペインの言い伝えどおり、新しい年の12か月、毎月に幸運がありますように。",
+      verdictFree: "12粒、一粒も残さず。幸運はもう食べました。あとは新しい年がゆっくり叶えてくれます。",
+      footNote: "ぶどう一皿、12か月。新しい年の毎月に、楽しみなことがありますように。",
+      wishCardTitle: "新年の願い手帳",
+      wishEmpty: "（まだ願いが書かれていません。先に手帳へどうぞ）"
+    },
+    en: {
+      htmlLang: "en",
+      heading: "Twelve Grapes at Midnight",
+      subtitle: "Didn't get grapes in time? No worries — eat them right here, one by one!",
+      plateBy: "· twelve months of luck ·",
+      statusStart: "Tap a grape, eat a grape — make your wish, little by little!",
+      explain: "The Spanish New Year's Eve custom: at midnight the bell strikes twelve times, and with each strike you eat one grape. Finish all twelve, and luck follows you through all twelve months of the year to come. For the proper ritual, start the bell timer at the top right — or simply take your time.",
+      timerCap: "Bell Timer · Campanadas",
+      timerStart: "▶ Start the bells",
+      timerStop: "■ Stop the bells",
+      timerNote: "The Spanish way: four warning chimes first (los cuartos), then the twelve midnight strikes, about three seconds apart — one grape per strike.",
+      phasePrep: "The warning chimes… grapes at the ready.",
+      phaseBell: function (n) { return "Strike " + n + " — eat grape number " + n + "!"; },
+      phaseDoneGood: "Twelve strikes, twelve grapes gone. Luck, all year long.",
+      phaseDoneLeft: function (left) { return "The bells have finished and " + left + (left === 1 ? " grape remains" : " grapes remain") + ". No hurry — finish slowly; luck doesn't rush."; },
+      eaten: function (month, left) {
+        return left > 0 ? month + "'s luck is eaten. " + left + (left === 1 ? " grape" : " grapes") + " to go." : month + " — the very last one!";
+      },
+      toast: function (month) { return month + " ✓"; },
+      months: ["January","February","March","April","May","June","July","August","September","October","November","December"],
+      grapeLabel: function (month) { return "Eat the grape for " + month; },
+      reset: "Refill the plate",
+      journal: "Write your wish",
+      journalLocked: "Finish all twelve grapes to open the notebook.",
+      stamp: "12 / 12<br>luck received",
+      journalTitle: "A New Year's Wish, Noted",
+      journalIntro: "All 12 grapes eaten! Here's to a wonderful new year! Before the bells fade, write this year's wish here — a note to the you of next year.",
+      wishPlaceholder: "This year, I hope…\n(one small thing, or a whole page — both count)",
+      signLabel: "Signed:",
+      signPlaceholder: "your name",
+      download: "⬇ Save wish card",
+      copy: "Copy wish",
+      copied: "Copied ✓",
+      back: "See the empty plate",
+      again: "Another plate",
+      verdictTimed: "You finished all twelve within the bells — by Spanish reckoning, every month of the coming year carries its luck.",
+      verdictFree: "Twelve grapes, not one left behind. The luck is eaten; the new year will take its time making good on it.",
+      footNote: "One plate of grapes, twelve months. May every month of your new year hold something to look forward to.",
+      wishCardTitle: "A New Year's Wish, Noted",
+      wishEmpty: "(no wish written yet — jot it in the notebook first)"
+    }
+  };
+
+  var lang = "zh";
+  var eaten = {};            // index -> true
+  var eatenCount = 0;
+  var finishedWithBells = false;
+  var soundOn = true;
+  var timer = { running: false, timeouts: [], bell: 0 };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var plate = $("plate"), statusEl = $("status"), countLabel = $("countLabel"),
+      monthDots = $("monthDots"), bellCount = $("bellCount"), timerBtn = $("timerBtn");
+
+  /* ---------- build plate: numerals, sockets, grapes ---------- */
+  var grapeEls = [], socketEls = [];
+  function pos(angleDeg, radiusPct) {
+    var a = (angleDeg - 90) * Math.PI / 180;
+    return { x: 50 + radiusPct * Math.cos(a), y: 50 + radiusPct * Math.sin(a) };
+  }
+  for (var i = 0; i < 12; i++) {
+    var angle = i * 30;
+    var np = pos(angle, 43.5);
+    var num = document.createElement("span");
+    num.className = "numeral"; num.textContent = ROMAN[i];
+    num.style.left = np.x + "%"; num.style.top = np.y + "%";
+    plate.appendChild(num);
+
+    var gp = pos(angle, 34.4);
+    var socket = document.createElement("span");
+    socket.className = "socket"; socket.textContent = String(i + 1);
+    socket.style.left = gp.x + "%"; socket.style.top = gp.y + "%";
+    plate.appendChild(socket); socketEls.push(socket);
+
+    var g = document.createElement("button");
+    g.type = "button"; g.className = "grape"; g.dataset.index = i;
+    g.style.left = gp.x + "%"; g.style.top = gp.y + "%";
+    (function (idx, el) {
+      el.addEventListener("click", function () { eatGrape(idx, el); });
+    })(i, g);
+    plate.appendChild(g); grapeEls.push(g);
+
+    var dot = document.createElement("span");
+    dot.textContent = String(i + 1);
+    monthDots.appendChild(dot);
+  }
+
+  /* ---------- sound: synthesized bells ---------- */
+  var audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function bellTone(freq, dur, gainPeak) {
+    if (!soundOn || !audioCtx) return;
+    var t = audioCtx.currentTime;
+    [[1, 1], [2.02, .55], [2.74, .32], [3.76, .16], [5.4, .07]].forEach(function (p) {
+      var osc = audioCtx.createOscillator(), gn = audioCtx.createGain();
+      osc.type = "sine"; osc.frequency.value = freq * p[0];
+      gn.gain.setValueAtTime(0, t);
+      gn.gain.linearRampToValueAtTime(gainPeak * p[1], t + 0.008);
+      gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gn); gn.connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + dur + 0.05);
+    });
+  }
+  function popSound() {
+    if (!soundOn) return;
+    ensureAudio(); if (!audioCtx) return;
+    var t = audioCtx.currentTime;
+    var osc = audioCtx.createOscillator(), gn = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(620, t);
+    osc.frequency.exponentialRampToValueAtTime(180, t + 0.14);
+    gn.gain.setValueAtTime(0.16, t);
+    gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    osc.connect(gn); gn.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + 0.2);
+  }
+
+  /* ---------- eating ---------- */
+  function eatGrape(idx, el) {
+    if (eaten[idx]) return;
+    eaten[idx] = true; eatenCount++;
+    el.classList.add("eaten");
+    el.classList.remove("next-up");
+    el.setAttribute("aria-hidden", "true");
+    el.tabIndex = -1;
+    socketEls[idx].classList.add("show");
+    monthDots.children[idx].classList.add("done");
+    popSound();
+    juiceBurst(el);
+    showToast(el, I18N[lang].toast(I18N[lang].months[idx]));
+    var left = 12 - eatenCount;
+    statusEl.textContent = I18N[lang].eaten(I18N[lang].months[idx], left);
+    countLabel.textContent = eatenCount + " / 12";
+    if (eatenCount === 12) {
+      finishedWithBells = timer.running;
+      stopTimer(true);
+      $("journalBtn").disabled = false;
+      setTimeout(openJournal, 1150);
+    }
+  }
+  function juiceBurst(el) {
+    var pr = plate.getBoundingClientRect(), gr = el.getBoundingClientRect();
+    var cx = gr.left - pr.left + gr.width / 2, cy = gr.top - pr.top + gr.height / 2;
+    for (var k = 0; k < 9; k++) {
+      var d = document.createElement("span");
+      d.className = "juice";
+      d.style.left = cx + "px"; d.style.top = cy + "px";
+      plate.appendChild(d);
+      var ang = Math.random() * Math.PI * 2, dist = 26 + Math.random() * 42;
+      var dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - 14;
+      if (d.animate) {
+        d.animate([
+          { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+          { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px)) scale(.3)", opacity: 0 }
+        ], { duration: 520 + Math.random() * 240, easing: "cubic-bezier(.2,.8,.4,1)" })
+        .onfinish = (function (node) { return function () { node.remove(); }; })(d);
+      } else { setTimeout((function (node) { return function () { node.remove(); }; })(d), 600); }
+    }
+  }
+  function showToast(el, text) {
+    var t = document.createElement("span");
+    t.className = "toast"; t.textContent = text;
+    t.style.left = el.style.left; t.style.top = el.style.top;
+    plate.appendChild(t);
+    setTimeout(function () { t.remove(); }, 1200);
+  }
+
+  /* ---------- bell timer (los cuartos + 12 campanadas, ~3s apart) ---------- */
+  function schedule(fn, ms) { timer.timeouts.push(setTimeout(fn, ms)); }
+  function clearHighlight() {
+    grapeEls.forEach(function (g) { g.classList.remove("next-up"); });
+  }
+  function highlightNext() {
+    clearHighlight();
+    for (var i = 0; i < 12; i++) {
+      if (!eaten[i]) { grapeEls[i].classList.add("next-up"); return; }
+    }
+  }
+  function setBellDisplay(n) {
+    bellCount.innerHTML = (n > 0 ? String(n) : "--") + "<small> / 12</small>";
+  }
+  function startTimer() {
+    ensureAudio();
+    timer.running = true; timer.bell = 0;
+    timerBtn.textContent = I18N[lang].timerStop;
+    timerBtn.classList.add("running");
+    statusEl.textContent = I18N[lang].phasePrep;
+    setBellDisplay(0);
+    // los cuartos: four warning chimes, ~1.1s apart (double-strike feel)
+    for (var c = 0; c < 4; c++) {
+      (function (c) {
+        schedule(function () {
+          bellTone(784, 1.4, 0.20);
+          schedule(function () { bellTone(784, 1.2, 0.13); }, 260);
+        }, 500 + c * 1150);
+      })(c);
+    }
+    var bellStart = 500 + 4 * 1150 + 900; // pause, then midnight
+    for (var b = 1; b <= 12; b++) {
+      (function (b) {
+        schedule(function () {
+          timer.bell = b;
+          setBellDisplay(b);
+          bellTone(523.25, 2.6, 0.30);
+          statusEl.textContent = I18N[lang].phaseBell(b);
+          highlightNext();
+        }, bellStart + (b - 1) * 3000);
+      })(b);
+    }
+    schedule(function () {
+      var left = 12 - eatenCount;
+      statusEl.textContent = left === 0 ? I18N[lang].phaseDoneGood : I18N[lang].phaseDoneLeft(left);
+      stopTimer(true);
+      if (left === 0) finishedWithBells = true;
+    }, bellStart + 12 * 3000);
+  }
+  function stopTimer(silent) {
+    timer.timeouts.forEach(clearTimeout);
+    timer.timeouts = [];
+    timer.running = false;
+    clearHighlight();
+    timerBtn.textContent = I18N[lang].timerStart;
+    timerBtn.classList.remove("running");
+    if (!silent) { setBellDisplay(0); }
+  }
+  timerBtn.addEventListener("click", function () {
+    if (timer.running) {
+      stopTimer(false);
+      statusEl.textContent = I18N[lang].statusStart;
+    } else {
+      startTimer();
+    }
+  });
+  $("soundBtn").addEventListener("click", function () {
+    soundOn = !soundOn;
+    this.textContent = soundOn ? "♪" : "✕";
+    this.setAttribute("aria-pressed", String(soundOn));
+    if (soundOn) ensureAudio();
+  });
+
+  /* ---------- reset / journal ---------- */
+  function resetPlate() {
+    stopTimer(false);
+    eaten = {}; eatenCount = 0; finishedWithBells = false;
+    grapeEls.forEach(function (g, i) {
+      g.classList.remove("eaten", "next-up");
+      g.removeAttribute("aria-hidden"); g.tabIndex = 0;
+      socketEls[i].classList.remove("show");
+      monthDots.children[i].classList.remove("done");
+    });
+    countLabel.textContent = "0 / 12";
+    setBellDisplay(0);
+    statusEl.textContent = I18N[lang].statusStart;
+    $("journalBtn").disabled = true;
+    $("journalView").classList.remove("show");
+    $("plateView").classList.remove("hide");
+    $("windowTitle").textContent = "Nochevieja — Las Doce Uvas";
+  }
+  $("resetBtn").addEventListener("click", resetPlate);
+  $("againBtn").addEventListener("click", resetPlate);
+  $("journalBtn").addEventListener("click", function () {
+    if (eatenCount === 12) openJournal();
+    else statusEl.textContent = I18N[lang].journalLocked;
+  });
+  $("backBtn").addEventListener("click", function () {
+    $("journalView").classList.remove("show");
+    $("plateView").classList.remove("hide");
+    $("windowTitle").textContent = "Nochevieja — Las Doce Uvas";
+  });
+  function openJournal() {
+    $("plateView").classList.add("hide");
+    $("journalView").classList.add("show");
+    $("windowTitle").textContent = "Cuaderno — " + I18N[lang].journalTitle;
+    $("verdict").textContent = finishedWithBells ? I18N[lang].verdictTimed : I18N[lang].verdictFree;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ---------- wish card download + copy ---------- */
+  function wishYear() {
+    var now = new Date();
+    return now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
+  }
+  function journalDateText() {
+    var now = new Date();
+    var y = wishYear();
+    if (lang === "zh") return y + " 年 · 跨年夜";
+    if (lang === "ko") return y + "년 · 새해맞이 밤";
+    if (lang === "ja") return y + "年 · 大晦日の夜";
+    return "New Year's Eve · " + y;
+  }
+  $("downloadBtn").addEventListener("click", function () {
+    var t = I18N[lang];
+    var wish = $("wishInput").value.trim() || t.wishEmpty;
+    var sign = $("signInput").value.trim();
+    var W = 1080, H = 1350;
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var ctx = cv.getContext("2d");
+    // snowy night backdrop
+    var grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, "#232f52"); grad.addColorStop(.6, "#46598a"); grad.addColorStop(1, "#8494b8");
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    for (var s = 0; s < 260; s++) {
+      var sz = Math.random() < .2 ? 5 : 3;
+      ctx.fillRect(Math.random() * W, Math.random() * H, sz, sz);
+    }
+    // notebook paper
+    var px = 90, py = 150, pw = W - 180, ph = H - 300;
+    ctx.fillStyle = "#f8f2de"; ctx.fillRect(px, py, pw, ph);
+    ctx.strokeStyle = "#8a7a52"; ctx.lineWidth = 4; ctx.strokeRect(px, py, pw, ph);
+    ctx.strokeStyle = "rgba(110,130,180,.45)"; ctx.lineWidth = 2;
+    for (var ly = py + 300; ly < py + ph - 120; ly += 62) {
+      ctx.beginPath(); ctx.moveTo(px + 70, ly); ctx.lineTo(px + pw - 60, ly); ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(190,90,90,.5)";
+    ctx.beginPath(); ctx.moveTo(px + 92, py + 20); ctx.lineTo(px + 92, py + ph - 20); ctx.stroke();
+    // mini grape ring
+    var cx = W / 2, cy = py + 128, R = 74;
+    ctx.beginPath(); ctx.arc(cx, cy, R + 34, 0, Math.PI * 2);
+    ctx.fillStyle = "#101014"; ctx.fill();
+    ctx.lineWidth = 7; ctx.strokeStyle = "#c9a24a"; ctx.stroke();
+    for (var i = 0; i < 12; i++) {
+      var a = (i * 30 - 90) * Math.PI / 180;
+      var gx = cx + R * Math.cos(a), gy = cy + R * Math.sin(a);
+      var gg = ctx.createRadialGradient(gx - 8, gy - 9, 3, gx, gy, 26);
+      gg.addColorStop(0, "#eef3a8"); gg.addColorStop(.6, "#b6c95a"); gg.addColorStop(1, "#7d9330");
+      ctx.beginPath(); ctx.arc(gx, gy, 24, 0, Math.PI * 2);
+      ctx.fillStyle = gg; ctx.fill();
+    }
+    ctx.fillStyle = "#e9c767"; ctx.textAlign = "center";
+    ctx.font = "600 26px Oswald, sans-serif";
+    ctx.fillText("HAPPY", cx, cy - 2);
+    ctx.fillText("NEW YEAR", cx, cy + 28);
+    // texts
+    ctx.fillStyle = "#7a6a45"; ctx.font = "30px 'VT323', monospace";
+    ctx.fillText(journalDateText(), cx, py + 262);
+    ctx.fillStyle = "#2c2a24";
+    ctx.font = "900 52px 'Noto Serif TC','Noto Serif KR','Noto Serif JP',serif";
+    ctx.fillText(t.wishCardTitle, cx, py + 330);
+    // wish body, wrapped (char-wise, works for CJK + latin words)
+    ctx.fillStyle = "#2e3a63"; ctx.textAlign = "left";
+    ctx.font = "40px 'Noto Serif TC','Noto Serif KR','Noto Serif JP',serif";
+    var maxW = pw - 210, x0 = px + 130, y = py + 430, lineH = 62;
+    wish.split("\n").forEach(function (para) {
+      var line = "";
+      var tokens = para.split(/(\s+)/);
+      tokens.forEach(function (tok) {
+        if (tok === "") return;
+        if (/^\s+$/.test(tok)) { if (line) line += " "; return; }
+        // split long CJK runs char by char
+        var chars = tok.length > 14 ? tok.split("") : [tok];
+        chars.forEach(function (ch) {
+          if (ctx.measureText(line + ch).width > maxW && line) {
+            ctx.fillText(line, x0, y); y += lineH; line = ch;
+          } else line += ch;
+        });
+      });
+      if (line) { ctx.fillText(line, x0, y); y += lineH; }
+      else y += lineH;
+    });
+    if (sign) {
+      ctx.textAlign = "right"; ctx.fillStyle = "#5a5546";
+      ctx.font = "38px 'Noto Serif TC','Noto Serif KR','Noto Serif JP',serif";
+      ctx.fillText("— " + sign, px + pw - 80, py + ph - 70);
+    }
+    ctx.textAlign = "center"; ctx.fillStyle = "rgba(238,241,248,.9)";
+    ctx.font = "italic 34px 'Cormorant Garamond', serif";
+    ctx.fillText("¡Feliz Año Nuevo! · Las Doce Uvas", cx, H - 70);
+
+    var a = document.createElement("a");
+    a.download = "doce-uvas-" + wishYear() + ".png";
+    a.href = cv.toDataURL("image/png");
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  $("copyBtn").addEventListener("click", function () {
+    var t = I18N[lang];
+    var wish = $("wishInput").value.trim() || t.wishEmpty;
+    var sign = $("signInput").value.trim();
+    var text = t.wishCardTitle + "（" + journalDateText() + "）\n\n" + wish + (sign ? "\n\n— " + sign : "");
+    var btn = this;
+    function done() {
+      var old = t.copy; btn.textContent = t.copied;
+      setTimeout(function () { btn.textContent = I18N[lang].copy; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      ta.remove(); done();
+    }
+  });
+
+  /* ---------- language ---------- */
+  function applyLang(next) {
+    lang = next;
+    var t = I18N[lang];
+    document.body.dataset.lang = lang;
+    document.documentElement.lang = t.htmlLang;
+    document.querySelectorAll("[data-set-lang]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.setLang === lang));
+    });
+    $("heading").textContent = t.heading;
+    $("subtitle").textContent = t.subtitle;
+    $("plateBy").textContent = t.plateBy;
+    $("explain").textContent = t.explain;
+    $("timerCap").textContent = t.timerCap;
+    $("timerNote").textContent = t.timerNote;
+    timerBtn.textContent = timer.running ? t.timerStop : t.timerStart;
+    $("resetLabel").textContent = t.reset;
+    $("journalLabel").textContent = t.journal;
+    $("stamp").innerHTML = t.stamp;
+    $("journalDate").textContent = journalDateText();
+    $("journalTitle").textContent = t.journalTitle;
+    $("journalIntro").textContent = t.journalIntro;
+    $("wishInput").placeholder = t.wishPlaceholder;
+    $("signLabel").textContent = t.signLabel;
+    $("signInput").placeholder = t.signPlaceholder;
+    $("downloadBtn").textContent = t.download;
+    $("copyBtn").textContent = t.copy;
+    $("backBtn").textContent = t.back;
+    $("againBtn").textContent = t.again;
+    $("footNote").textContent = t.footNote;
+    grapeEls.forEach(function (g, i) { g.setAttribute("aria-label", t.grapeLabel(t.months[i])); });
+    if ($("journalView").classList.contains("show")) {
+      $("windowTitle").textContent = "Cuaderno — " + t.journalTitle;
+      $("verdict").textContent = finishedWithBells ? t.verdictTimed : t.verdictFree;
+    }
+    if (!timer.running && eatenCount < 12) statusEl.textContent = t.statusStart;
+    if (timer.running && timer.bell > 0) statusEl.textContent = t.phaseBell(timer.bell);
+  }
+  document.querySelectorAll("[data-set-lang]").forEach(function (b) {
+    b.addEventListener("click", function () { applyLang(b.dataset.setLang); });
+  });
+
+  /* ---------- pixel snow ---------- */
+  var canvas = $("snow"), sctx = canvas.getContext("2d");
+  var flakes = [], reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function sizeSnow() {
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+    var n = Math.min(190, Math.floor(window.innerWidth / 7));
+    flakes = [];
+    for (var i = 0; i < n; i++) {
+      flakes.push({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        s: Math.random() < .18 ? 4 : (Math.random() < .5 ? 3 : 2),
+        v: .35 + Math.random() * .9, drift: Math.random() * Math.PI * 2,
+        o: .45 + Math.random() * .55
+      });
+    }
+  }
+  function drawSnow() {
+    sctx.clearRect(0, 0, canvas.width, canvas.height);
+    flakes.forEach(function (f) {
+      sctx.fillStyle = "rgba(255,255,255," + f.o + ")";
+      sctx.fillRect(f.x, f.y, f.s, f.s);
+      if (!reduced) {
+        f.y += f.v; f.drift += .008; f.x += Math.sin(f.drift) * .35;
+        if (f.y > canvas.height + 6) { f.y = -6; f.x = Math.random() * canvas.width; }
+        if (f.x > canvas.width + 6) f.x = -6; if (f.x < -6) f.x = canvas.width + 6;
+      }
+    });
+    if (!reduced) requestAnimationFrame(drawSnow);
+  }
+  sizeSnow(); drawSnow();
+  window.addEventListener("resize", function () { sizeSnow(); if (reduced) drawSnow(); });
+
+  applyLang("zh");
+})();
+</script>
+</body>
+</html>
